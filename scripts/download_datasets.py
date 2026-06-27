@@ -6,12 +6,16 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import tarfile
 import zipfile
 
 try:
     import urllib.request
 except ImportError:
     sys.exit(1)
+
+GDRIVE_COLLEAGUE_ID = "1ujjjDlQZ6eEfdfWqJx-L_pgbJkSqRkU8"
+GDRIVE_COLLEAGUE_ARCHIVE = "dlcv-final-project-videos.tar.gz"
 
 DATASETS = {
     "MOT15": {
@@ -41,6 +45,32 @@ DATASETS = {
         "note": "Only on motchallenge.net — use Colab or manual download",
     },
 }
+
+
+def download_colleague_videos(root: str):
+    """Download and extract official project videos from Google Drive."""
+    archive = os.path.join(root, GDRIVE_COLLEAGUE_ARCHIVE)
+    videos_dir = os.path.join(root, "videos")
+    if os.path.isdir(videos_dir) and os.path.isdir(os.path.join(videos_dir, "MOT16-09", "img1")):
+        print(f"Already set up: {videos_dir}")
+        return
+    if not os.path.isfile(archive):
+        print("Downloading colleague videos from Google Drive...")
+        try:
+            import gdown
+            gdown.download(
+                f"https://drive.google.com/uc?id={GDRIVE_COLLEAGUE_ID}",
+                archive, quiet=False)
+        except Exception as e:
+            raise RuntimeError(
+                f"Failed to download from Google Drive: {e}\n"
+                f"Manual: pip install gdown && gdown "
+                f"'https://drive.google.com/uc?id={GDRIVE_COLLEAGUE_ID}' "
+                f"-O {GDRIVE_COLLEAGUE_ARCHIVE}") from e
+    print(f"Extracting {archive}...")
+    with tarfile.open(archive, "r:gz") as tf:
+        tf.extractall(root)
+    print(f"Ready: {videos_dir}")
 
 
 def download(url: str, dest: str, timeout: int = 300):
@@ -100,12 +130,16 @@ def link_kitti17(root: str):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default=".")
-    p.add_argument("--datasets", nargs="+", default=["MOT15", "MOT16", "MOT20", "2DMOT2015"])
+    p.add_argument("--datasets", nargs="+",
+                   default=["colleague", "MOT15", "MOT16", "MOT20", "2DMOT2015"])
     args = p.parse_args()
     root = os.path.abspath(args.root)
     os.makedirs(root, exist_ok=True)
 
     for name in args.datasets:
+        if name == "colleague":
+            download_colleague_videos(root)
+            continue
         if name not in DATASETS:
             print(f"Unknown dataset: {name}")
             continue

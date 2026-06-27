@@ -1,26 +1,28 @@
-# Evaluation sequences and MOT dataset layout
+# Evaluation sequences — paths relative to project root
+# Primary source: videos/ from colleague Google Drive archive
 sequences:
   - name: TUD-Campus
-    path: MOT20/train/TUD-Campus
+    path: videos/TUD-Campus
     benchmark: MOT20
   - name: TUD-Stadtmitte
-    path: MOT20/train/TUD-Stadtmitte
+    path: videos/TUD-Stadtmitte
     benchmark: MOT20
   - name: KITTI-17
-    path: 2DMOT2015/train/KITTI-17
+    path: videos/KITTI-17
     benchmark: 2DMOT2015
   - name: PETS09-S2L1
-    path: MOT15/train/PETS09-S2L1
+    path: videos/PETS09-S2L1
     benchmark: MOT15
   - name: MOT16-09
-    path: MOT16/train/MOT16-09
+    path: videos/MOT16-09
     benchmark: MOT16
   - name: MOT16-11
-    path: MOT16/train/MOT16-11
+    path: videos/MOT16-11
     benchmark: MOT16
 
 download:
-  mot15: https://motchallenge.net/data/MOT15.zip
-  mot16: https://motchallenge.net/data/MOT16.zip
-  mot20: https://motchallenge.net/data/MOT20.zip
-  kitti_mot: https://motchallenge.net/data/2DMOT2015.zip
+  colleague_gdrive: https://drive.google.com/file/d/1ujjjDlQZ6eEfdfWqJx-L_pgbJkSqRkU8/view?usp=sharing
+  colleague_archive: dlcv-final-project-videos.tar.gz
+  mot15_mirror: https://bj.bcebos.com/v1/paddledet/data/mot/MOT15.zip
+  mot16_mirror: https://bj.bcebos.com/v1/paddledet/data/mot/MOT16.zip
+  mot20_mirror: https://dataset.bj.bcebos.com/mot/MOT20.zip

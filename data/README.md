@@ -11,7 +11,23 @@
 | MOT16-09 | `MOT16/train/MOT16-09` |
 | MOT16-11 | `MOT16/train/MOT16-11` |
 
-## Automatic download (без motchallenge.net)
+## Рекомендуемый способ: Google Drive (коллеги)
+
+```bash
+pip install gdown
+gdown "https://drive.google.com/uc?id=1ujjjDlQZ6eEfdfWqJx-L_pgbJkSqRkU8" -O dlcv-final-project-videos.tar.gz
+tar -xzf dlcv-final-project-videos.tar.gz
+```
+
+Или одной командой:
+
+```bash
+python scripts/download_datasets.py --root . --datasets colleague
+```
+
+Все 6 видео окажутся в `videos/` с официальной разметкой `gt/gt.txt`.
+
+## Альтернатива: зеркала Baidu (без motchallenge.net)
 
 Зеркала PaddleDetection / Baidu CDN — работают из РФ:
 
@@ -24,9 +40,19 @@ python scripts/download_datasets.py --root . --datasets MOT15 MOT16 MOT20
 | MOT15 | `bj.bcebos.com` | ~1.3 GB |
 | MOT16 | `bj.bcebos.com` | ~1.9 GB |
 | MOT20 | `dataset.bj.bcebos.com` | ~5 GB |
-| 2DMOT2015 (KITTI-17) | только motchallenge.net | — |
+| 2DMOT2015 (KITTI-17) | входит в **MOT15** (Paddle) + GT из TrackEval | — |
 
-**KITTI-17:** скачайте `2DMOT2015.zip` в Colab или попросите у одногруппника.
+**KITTI-17** уже настроен: картинки из `MOT15/train/KITTI-17`, разметка из TrackEval.
+
+## Полная настройка (один раз)
+
+```bash
+python scripts/download_datasets.py --root . --datasets MOT15 MOT16
+curl -L -o TrackEval_data.zip https://omnomnom.vision.rwth-aachen.de/data/TrackEval/data.zip
+python -c "import zipfile; zipfile.ZipFile('TrackEval_data.zip').extractall('TrackEval')"
+python scripts/setup_datasets.py
+python scripts/run_all_experiments.py --data_root . --device cpu
+```
 
 ## Official (motchallenge.net — может не открываться)
 
