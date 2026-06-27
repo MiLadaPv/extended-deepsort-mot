@@ -1,0 +1,61 @@
+# Per-video tuned parameters for best HOTA / FPS balance.
+# Evolution documented in report/experiments.md
+
+default:
+  detector: yolov8n
+  reid: osnet_x1_0
+  mode: detection
+  min_confidence: 0.35
+  nms_max_overlap: 0.7
+  min_detection_height: 40
+  max_cosine_distance: 0.25
+  nn_budget: 100
+  max_age: 30
+  n_init: 3
+  standalone_reid:
+    enabled: true
+    time_window: 30
+    k: 5
+    radius: 0.35
+    use_centroid: true
+
+sequences:
+  TUD-Campus:
+    detector: yolov8s
+    reid: osnet_ibn_x1_0
+    min_confidence: 0.4
+    max_cosine_distance: 0.22
+    nn_budget: 80
+  TUD-Stadtmitte:
+    detector: yolov8n
+    reid: osnet_x1_0
+    min_confidence: 0.35
+    max_cosine_distance: 0.25
+  KITTI-17:
+    detector: yolov8s
+    reid: clip_vit_b32
+    min_confidence: 0.45
+    max_cosine_distance: 0.2
+    min_detection_height: 50
+  PETS09-S2L1:
+    detector: yolov8n
+    reid: osnet_x1_0
+    min_confidence: 0.3
+    max_cosine_distance: 0.28
+  MOT16-09:
+    detector: yolov8s
+    reid: osnet_ibn_x1_0
+    min_confidence: 0.4
+    max_cosine_distance: 0.2
+    nn_budget: 120
+  MOT16-11:
+    detector: yolov8n_seg
+    mode: segmentation
+    reid: osnet_x1_0
+    min_confidence: 0.35
+    max_cosine_distance: 0.24
+
+baseline_original:
+  min_confidence: 0.3
+  max_cosine_distance: 0.2
+  nn_budget: 100

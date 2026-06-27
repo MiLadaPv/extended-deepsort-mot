@@ -1,0 +1,25 @@
+# Evaluation sequences and MOT dataset layout
+sequences:
+  - name: TUD-Campus
+    path: MOT20/train/TUD-Campus
+    benchmark: MOT20
+  - name: TUD-Stadtmitte
+    path: MOT20/train/TUD-Stadtmitte
+    benchmark: MOT20
+  - name: KITTI-17
+    path: data/KITTI-17
+    benchmark: KITTI
+  - name: PETS09-S2L1
+    path: MOT15/train/PETS09-S2L1
+    benchmark: MOT15
+  - name: MOT16-09
+    path: MOT16/train/MOT16-09
+    benchmark: MOT16
+  - name: MOT16-11
+    path: MOT16/train/MOT16-11
+    benchmark: MOT16
+
+download:
+  mot15: https://motchallenge.net/data/MOT15.zip
+  mot16: https://motchallenge.net/data/MOT16.zip
+  mot20: https://motchallenge.net/data/MOT20.zip

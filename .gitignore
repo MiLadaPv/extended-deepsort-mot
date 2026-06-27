@@ -87,3 +87,15 @@ ENV/
 
 # Rope project settings
 .ropeproject
+
+# Extended project artifacts
+results/
+overlays/
+data/crops/
+*.pt
+TrackEval/
+MOT15/
+MOT16/
+MOT20/
+*.zip
+
