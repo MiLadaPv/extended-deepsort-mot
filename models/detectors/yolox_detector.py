@@ -20,8 +20,8 @@ class YOLOXDetector(BaseDetector):
   """YOLOX — https://github.com/Megvii-BaseDetection/YOLOX"""
 
   _EXP_MAP = {
-      "yolox_s": ("yolox-s", "yolox_s.pth"),
-      "yolox_m": ("yolox-m", "yolox_m.pth"),
+      "yolox_s": "yolox_s",
+      "yolox_m": "yolox_m",
   }
 
   def __init__(self, model_name: str = "yolox_s", conf: float = 0.3,
@@ -29,7 +29,7 @@ class YOLOXDetector(BaseDetector):
     self.name = model_name
     self.conf = conf
     self.device = device if torch.cuda.is_available() else "cpu"
-    exp_name, _ = self._EXP_MAP[model_name]
+    exp_name = self._EXP_MAP[model_name]
     self.model = torch.hub.load(
         "Megvii-BaseDetection/YOLOX", exp_name, pretrained=True)
     self.model.eval()

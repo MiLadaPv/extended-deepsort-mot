@@ -97,6 +97,7 @@ def main():
   params_orig["standalone_reid"] = {"enabled": False}
   params_orig["detector"] = "yolov8n"
   params_orig["reid"] = "osnet_x1_0"
+  params_orig["mode"] = "detection"
 
   if args.variant in ("original", "both"):
     pipe = build_pipeline(params_orig, device=args.device, enable_standalone=False)

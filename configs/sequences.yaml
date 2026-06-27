@@ -1,5 +1,5 @@
 # Evaluation sequences — paths relative to project root
-# Primary source: videos/ from colleague Google Drive archive
+# Primary source: videos/ from the project Google Drive archive
 sequences:
   - name: TUD-Campus
     path: videos/TUD-Campus
@@ -21,8 +21,8 @@ sequences:
     benchmark: MOT16
 
 download:
-  colleague_gdrive: https://drive.google.com/file/d/1ujjjDlQZ6eEfdfWqJx-L_pgbJkSqRkU8/view?usp=sharing
-  colleague_archive: dlcv-final-project-videos.tar.gz
+  video_gdrive: https://drive.google.com/file/d/1ujjjDlQZ6eEfdfWqJx-L_pgbJkSqRkU8/view?usp=sharing
+  video_archive: dlcv-final-project-videos.tar.gz
   mot15_mirror: https://bj.bcebos.com/v1/paddledet/data/mot/MOT15.zip
   mot16_mirror: https://bj.bcebos.com/v1/paddledet/data/mot/MOT16.zip
   mot20_mirror: https://dataset.bj.bcebos.com/mot/MOT20.zip

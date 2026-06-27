@@ -159,11 +159,15 @@ def evaluate_reid_tracking_hota(
 def evaluate_standalone_reid_clustering(
     crops_dir: str,
     reid_model,
+    max_crops: int = 400,
 ) -> Dict[str, float]:
   """Clustering metrics on pre-saved GT body crops (filename: id_frame.jpg)."""
   import cv2
   import glob
   paths = sorted(glob.glob(os.path.join(crops_dir, "*.jpg")))
+  if len(paths) > max_crops:
+    step = max(1, len(paths) // max_crops)
+    paths = paths[::step][:max_crops]
   if not paths:
     return {}
   features, labels = [], []
@@ -177,9 +181,16 @@ def evaluate_standalone_reid_clustering(
   X = np.stack(features, axis=0)
   y = np.array(labels)
   from sklearn.cluster import AgglomerativeClustering
+  from sklearn.preprocessing import normalize
   n_clusters = len(np.unique(y))
-  clusterer = AgglomerativeClustering(n_clusters=n_clusters, metric="cosine", linkage="average")
-  pred = clusterer.fit_predict(X)
+  Xn = normalize(X)
+  try:
+    clusterer = AgglomerativeClustering(
+        n_clusters=n_clusters, metric="cosine", linkage="average")
+  except TypeError:
+    clusterer = AgglomerativeClustering(n_clusters=n_clusters, linkage="average")
+    Xn = X
+  pred = clusterer.fit_predict(Xn)
   metrics = {
       "fowlkes_mallows": float(fowlkes_mallows_score(y, pred)),
   }

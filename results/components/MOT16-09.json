@@ -1,0 +1,76 @@
+{
+  "detectors": {
+    "gt": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1377
+    },
+    "rtdetr_r50": {
+      "error": "rtdetr_r50 is not a local folder and is not a valid model identifier listed on 'https://huggingface.co/models'\nIf this is a private repository, make sure to pass a token having permission to this repo either by logging in with `hf auth login` or by passing `token=<your_token>`"
+    },
+    "yolov8n": {
+      "precision": 0.7470141150922902,
+      "recall": 0.4996368917937542,
+      "f1": 0.5987815491727133,
+      "tp": 688,
+      "fp": 233,
+      "fn": 689
+    },
+    "yolov8s": {
+      "precision": 0.8074807480748065,
+      "recall": 0.5330428467683366,
+      "f1": 0.6421697287834223,
+      "tp": 734,
+      "fp": 175,
+      "fn": 643
+    },
+    "yolox_m": {
+      "error": "Cannot find callable yolox-m in hubconf"
+    },
+    "yolox_s": {
+      "error": "Cannot find callable yolox-s in hubconf"
+    }
+  },
+  "reid_tracker": {
+    "clip_vit_b32": {
+      "HOTA": 0.9946834443236983,
+      "MOTA": 0.991941391941392,
+      "IDF1": 0.9974330766409971
+    },
+    "osnet_ibn_x1_0": {
+      "HOTA": 0.9932131058342848,
+      "MOTA": 0.989010989010989,
+      "IDF1": 0.9974330766409971
+    },
+    "osnet_x1_0": {
+      "HOTA": 0.9946834443236983,
+      "MOTA": 0.991941391941392,
+      "IDF1": 0.9974330766409971
+    },
+    "resnet50_reid": {
+      "HOTA": 0.9961516125682502,
+      "MOTA": 0.9948717948717949,
+      "IDF1": 0.9974330766409971
+    }
+  },
+  "reid_clustering": {
+    "osnet_x1_0": {
+      "fowlkes_mallows": 0.21739445980671185,
+      "silhouette": 0.08173257857561111,
+      "calinski_harabasz": 4.681545172134483
+    },
+    "osnet_ibn_x1_0": {
+      "fowlkes_mallows": 0.24651977571893427,
+      "silhouette": 0.11026021838188171,
+      "calinski_harabasz": 5.841774116417314
+    },
+    "resnet50_reid": {
+      "fowlkes_mallows": 0.21792002549540296,
+      "silhouette": 0.0903971865773201,
+      "calinski_harabasz": 5.292556661903444
+    }
+  }
+}

@@ -54,12 +54,6 @@ sequences:
     reid: osnet_x1_0
     min_confidence: 0.35
     max_cosine_distance: 0.24
-  MOT16-09-mini:
-    detector: gt
-    reid: osnet_x1_0
-    min_confidence: 0.0
-    standalone_reid:
-      enabled: true
 
 baseline_original:
   min_confidence: 0.3

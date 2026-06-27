@@ -18,11 +18,12 @@ COCO_PERSON = 1  # DETR COCO label for person
 class RTDETRDetector(BaseDetector):
   """RT-DETR — https://github.com/lyuwenyu/RT-DETR (via HF)."""
 
-  def __init__(self, model_name: str = "PekingU/rtdetr_r50vd",
+  def __init__(self, model_name: str = "rtdetr_r50",
                conf: float = 0.3, device: str = "cuda"):
     from transformers import RTDetrForObjectDetection, RTDetrImageProcessor
-    self.processor = RTDetrImageProcessor.from_pretrained(model_name)
-    self.model = RTDetrForObjectDetection.from_pretrained(model_name)
+    hf_id = "PekingU/rtdetr_r50vd" if model_name == "rtdetr_r50" else model_name
+    self.processor = RTDetrImageProcessor.from_pretrained(hf_id)
+    self.model = RTDetrForObjectDetection.from_pretrained(hf_id)
     self.device = device if torch.cuda.is_available() else "cpu"
     self.model.to(self.device)
     self.model.eval()

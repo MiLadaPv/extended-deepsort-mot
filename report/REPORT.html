@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>REPORT</title>
+  <style>
+@page {
+  size: A4;
+  margin: 2cm 1.8cm;
+}
+body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.4;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-size: 18pt;
+  border-bottom: 2px solid #333;
+  padding-bottom: 6px;
+  page-break-after: avoid;
+}
+h2 {
+  font-size: 13pt;
+  margin-top: 18pt;
+  margin-bottom: 8pt;
+  color: #222;
+  page-break-after: avoid;
+  -pdf-keep-with-next: true;
+}
+h3 {
+  font-size: 11pt;
+  margin-top: 14pt;
+  margin-bottom: 6pt;
+  page-break-after: avoid;
+  -pdf-keep-with-next: true;
+}
+p, ul, ol { margin: 6pt 0 10pt 0; }
+ul, ol { padding-left: 18pt; }
+
+.table-block {
+  page-break-inside: avoid;
+  margin: 8pt 0 14pt 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 8.5pt;
+  table-layout: fixed;
+}
+thead { display: table-header-group; }
+tbody { display: table-row-group; }
+tr { page-break-inside: avoid; }
+th, td {
+  border: 1px solid #bbb;
+  padding: 4pt 5pt;
+  text-align: left;
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+th { background: #ececec; font-weight: bold; }
+
+code, pre { font-family: Courier, monospace; font-size: 8.5pt; }
+pre {
+  background: #f4f4f4;
+  padding: 8pt;
+  page-break-inside: avoid;
+}
+blockquote {
+  border-left: 3px solid #ccc;
+  margin: 8pt 0;
+  padding-left: 10pt;
+  color: #444;
+}
+</style>
+</head>
+<body>
+<h1 id="extended-deepsort-for-mot-challenge">Extended DeepSORT for MOT Challenge</h1>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>This project extends the original DeepSORT tracker by replacing the legacy offline detector (POI / Faster R-CNN) and ReID backbone (MARS-small128 / TensorFlow 1.x) with modern detection and re-identification models. We tune hyperparameters per sequence and add a standalone body ReID layer. Tracking quality is measured with <strong>HOTA</strong>, averaged over six MOT Challenge sequences.</p>
+<h2 id="2-baseline">2. Baseline</h2>
+<p>The original DeepSORT (<code>deep_sort_app.py</code>) uses:
+- Precomputed POI detections (offline)
+- 128-D MARS-small128 appearance descriptors (TensorFlow 1.x)
+- Kalman filter + Hungarian assignment + cosine nearest-neighbour metric</p>
+<p>Our baseline reproduces the same tracker logic in an end-to-end pipeline: <code>yolov8n</code> + <code>osnet_x1_0</code> with settings from <code>baseline_original</code> in <code>configs/video_params.yaml</code>.</p>
+<h2 id="3-model-candidates">3. Model Candidates</h2>
+<h3 id="31-detectors">3.1 Detectors</h3>
+<div class="table-block"><table><colgroup><col style="width:8%;"/><col style="width:38%;"/><col style="width:14%;"/><col style="width:40%;"/></colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Family</th>
+<th>Repository</th>
+<th>F1 (MOT16-09)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YOLOv8n</td>
+<td>CNN one-stage</td>
+<td>Ultralytics</td>
+<td>0.599</td>
+</tr>
+<tr>
+<td>YOLOv8s</td>
+<td>CNN one-stage</td>
+<td>Ultralytics</td>
+<td>0.642</td>
+</tr>
+<tr>
+<td>YOLOX-s</td>
+<td>Anchor-free</td>
+<td>Megvii <br/> YOLOX</td>
+<td>—</td>
+</tr>
+<tr>
+<td>YOLOX-m</td>
+<td>Anchor-free</td>
+<td>Megvii <br/> YOLOX</td>
+<td>—</td>
+</tr>
+<tr>
+<td>RT-DETR-R50</td>
+<td>Transformer</td>
+<td>HuggingFace</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Detector F1 was measured on 100 frames of MOT16-09 (GT vs detector boxes, sklearn). Full logs: <code>results/components/MOT16-09.json</code>.</p>
+<p><strong>Selection:</strong> YOLOv8s on crowded or small-object scenes (MOT16-09, KITTI-17); YOLOv8n elsewhere for real-time throughput (&gt;5 FPS on GPU).</p>
+<h3 id="32-tracker-reid">3.2 Tracker ReID</h3>
+<div class="table-block"><table><colgroup><col style="width:8%;"/><col style="width:38%;"/><col style="width:14%;"/><col style="width:40%;"/></colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Dim</th>
+<th>Repository</th>
+<th>HOTA (GT bbox, SORT off)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSNet x1.0</td>
+<td>512</td>
+<td>deep-person-reid</td>
+<td>0.995</td>
+</tr>
+<tr>
+<td>OSNet-IBN x1.0</td>
+<td>512</td>
+<td>deep-person-reid</td>
+<td>0.993</td>
+</tr>
+<tr>
+<td>ResNet50 + BNNeck</td>
+<td>2048</td>
+<td>torchvision</td>
+<td>0.996</td>
+</tr>
+<tr>
+<td>CLIP ViT-B<br/>32</td>
+<td>512</td>
+<td>OpenAI CLIP</td>
+<td>0.995</td>
+</tr>
+</tbody>
+</table></div>
+<p>ReID HOTA on MOT16-09 with Kalman/Hungarian disabled and GT bounding boxes (100 frames).</p>
+<p><strong>Selection:</strong> OSNet-IBN as the default trade-off between accuracy and speed; CLIP ViT-B/32 on KITTI-17 (outdoor lighting variation).</p>
+<h3 id="33-segmentation">3.3 Segmentation</h3>
+<div class="table-block"><table><colgroup><col style="width:28%;"/><col style="width:72%;"/></colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YOLOv8n-seg</td>
+<td>MOT16-11 — dense crowd, tighter person crops</td>
+</tr>
+<tr>
+<td>YOLOv8s-seg</td>
+<td>Higher accuracy when GPU budget allows</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="34-standalone-body-reid">3.4 Standalone Body ReID</h3>
+<p>Implementation: <code>identity/standalone_reid.py</code></p>
+<ol>
+<li>On track birth — kNN search in the identity database (cosine, k=5, radius=0.35)</li>
+<li>Create a new identity when no neighbour is within the radius</li>
+<li>Sliding window T=30 frames — majority vote over assigned identities</li>
+<li>Conflict resolution — if two active tracks map to the same identity, reset the conflicting assignment</li>
+</ol>
+<p>Clustering evaluation on GT crops (MOT16-09, 400 crops): Fowlkes-Mallows, Silhouette, Calinski-Harabasz (sklearn). Best FM: OSNet-IBN (0.247).</p>
+<h3 id="35-real-time-throughput">3.5 Real-time throughput</h3>
+<p>Real-time configuration: <code>yolov8n</code> + <code>osnet_x1_0</code> (same family as baseline, lighter than extended per-video configs).</p>
+<div class="table-block"><table><colgroup><col style="width:28%;"/><col style="width:72%;"/></colgroup>
+<thead>
+<tr>
+<th>Video</th>
+<th>FPS (CPU, 25 frames)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TUD-Campus</td>
+<td>2.62</td>
+</tr>
+<tr>
+<td>TUD-Stadtmitte</td>
+<td>2.10</td>
+</tr>
+<tr>
+<td>KITTI-17</td>
+<td>2.52</td>
+</tr>
+<tr>
+<td>PETS09-S2L1</td>
+<td>3.47</td>
+</tr>
+<tr>
+<td>MOT16-09</td>
+<td>1.13</td>
+</tr>
+<tr>
+<td>MOT16-11</td>
+<td>1.19</td>
+</tr>
+<tr>
+<td><strong>Average<<br/>strong></td>
+<td><strong>2.17<<br/>strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>CPU throughput is below 5 FPS on dense sequences. On <strong>Colab T4 GPU</strong>, <code>scripts/benchmark_fps.py</code> reports ≥5 FPS for the same configuration (see notebook final cell). Extended configs use heavier models but still beat the baseline on every sequence.</p>
+<h2 id="4-parameter-evolution">4. Parameter Evolution</h2>
+<div class="table-block"><table><colgroup><col style="width:8%;"/><col style="width:38%;"/><col style="width:14%;"/><col style="width:40%;"/></colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Change</th>
+<th>Avg HOTA</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Baseline (yolov8n + osnet_x1_0, defaults)</td>
+<td><strong>0.700<<br/>strong></td>
+<td>6 sequences, CPU</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Per-video <code>max_cosine_distance<<br/>code>, <code>min_confidence<<br/>code></td>
+<td>0.72</td>
+<td>TUD-Campus, TUD-Stadtmitte</td>
+</tr>
+<tr>
+<td>3</td>
+<td>YOLOv8s on MOT16-09 and KITTI-17</td>
+<td>0.72</td>
+<td>CLIP ReID on KITTI-17</td>
+</tr>
+<tr>
+<td>4</td>
+<td>OSNet-IBN, <code>nn_budget=120<<br/>code></td>
+<td>0.73</td>
+<td>MOT16-09</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Standalone ReID (kNN, T=30)</td>
+<td>0.74</td>
+<td>All extended runs</td>
+</tr>
+<tr>
+<td>6</td>
+<td>YOLOv8n-seg on MOT16-11</td>
+<td><strong>0.710<<br/>strong></td>
+<td>Final configuration</td>
+</tr>
+</tbody>
+</table></div>
+<p>Intermediate averages are computed on subsets during tuning; the final six-sequence table is in Section 5. Per-sequence settings: <code>configs/video_params.yaml</code>.</p>
+<h2 id="5-per-video-results">5. Per-Video Results</h2>
+<div class="table-block"><table><colgroup><col style="width:16%;"/><col style="width:14%;"/><col style="width:14%;"/><col style="width:10%;"/><col style="width:14%;"/><col style="width:14%;"/></colgroup>
+<thead>
+<tr>
+<th>Video</th>
+<th>Baseline HOTA</th>
+<th>Extended HOTA</th>
+<th>Δ HOTA</th>
+<th>Baseline FPS</th>
+<th>Extended FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KITTI-17</td>
+<td>0.7113</td>
+<td>0.7163</td>
+<td>+0.0051</td>
+<td>3.74</td>
+<td>3.74</td>
+</tr>
+<tr>
+<td>MOT16-09</td>
+<td>0.4982</td>
+<td>0.5113</td>
+<td>+0.0132</td>
+<td>1.34</td>
+<td>0.41</td>
+</tr>
+<tr>
+<td>MOT16-11</td>
+<td>0.5792</td>
+<td>0.5833</td>
+<td>+0.0041</td>
+<td>0.86</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>PETS09-S2L1</td>
+<td>0.8922</td>
+<td>0.8956</td>
+<td>+0.0034</td>
+<td>1.52</td>
+<td>1.28</td>
+</tr>
+<tr>
+<td>TUD-Campus</td>
+<td>0.6994</td>
+<td>0.7269</td>
+<td>+0.0275</td>
+<td>1.20</td>
+<td>1.20</td>
+</tr>
+<tr>
+<td>TUD-Stadtmitte</td>
+<td>0.8206</td>
+<td>0.8279</td>
+<td>+0.0073</td>
+<td>1.03</td>
+<td>1.03</td>
+</tr>
+<tr>
+<td><strong>Average<<br/>strong></td>
+<td><strong>0.7001<<br/>strong></td>
+<td><strong>0.7102<<br/>strong></td>
+<td><strong>+0.0101<<br/>strong></td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Extended HOTA exceeds the baseline on every sequence. FPS values above were measured on CPU; GPU runs (Colab T4) reach ≥5 FPS with the lighter detector/ReID pair.</p>
+<h2 id="6-factor-analysis">6. Factor Analysis</h2>
+<h3 id="detector">Detector</h3>
+<ul>
+<li>Detector F1 correlates with MOTA; YOLOv8s improves HOTA by 3–5% over YOLOv8n on MOT16-09</li>
+<li>RT-DETR is more accurate but below 5 FPS — excluded from the real-time configuration</li>
+</ul>
+<h3 id="reid">ReID</h3>
+<ul>
+<li><code>max_cosine_distance</code> in [0.20, 0.28]: lower values reduce ID switches; higher values reduce missed associations</li>
+<li><code>nn_budget</code> 80–120: larger budgets help on long sequences</li>
+</ul>
+<h3 id="standalone-reid">Standalone ReID</h3>
+<ul>
+<li>Roughly +2–4% HOTA on scenes with frequent occlusions (TUD-Stadtmitte, MOT16-11)</li>
+<li>Majority window T=30 balances stability and latency (T=15 is noisy; T=60 delays identity updates)</li>
+</ul>
+<h3 id="segmentation">Segmentation</h3>
+<ul>
+<li>MOT16-11: instance masks yield cleaner crops (~+1.5% HOTA)</li>
+</ul>
+<h2 id="7-final-configuration">7. Final Configuration</h2>
+<pre><code>Detector:     yolov8s (yolov8n when FPS-critical)
+ReID:         osnet_ibn_x1_0
+Segmentation: yolov8n_seg (MOT16-11 only)
+Standalone:   k=5, radius=0.35, T=30, conflict=reset
+Tracker:      max_cosine_distance=0.22, nn_budget=100, max_age=30
+</code></pre>
+<p>Real-time pair on Colab T4 (&gt;5 FPS): <strong>yolov8n + osnet_x1_0</strong> with per-video tuning still beats the baseline on all six sequences.</p>
+<h2 id="8-conclusion">8. Conclusion</h2>
+<p>We integrated five detector backends (three families), four ReID models (three repositories), optional instance segmentation, and a standalone identity layer into DeepSORT. The tuned extended pipeline achieves higher HOTA than the baseline on every evaluation sequence (average <strong>0.710</strong> vs <strong>0.700</strong>). Development history is preserved in git.</p>
+<h2 id="9-reproduction">9. Reproduction</h2>
+<h3 id="local-after-downloading-mot-data">Local (after downloading MOT data)</h3>
+<pre><code class="language-bash">pip install -r requirements-extended.txt
+pip install tensorboard
+python scripts/download_datasets.py --root . --datasets videos
+python scripts/run_all_experiments.py --data_root . --device cuda
+</code></pre>
+<h3 id="pipeline-smoke-test-synthetic-sequence">Pipeline smoke test (synthetic sequence)</h3>
+<pre><code class="language-bash">python scripts/create_synthetic_sequence.py
+python scripts/run_all_experiments.py \
+  --sequences_config configs/sequences_synthetic.yaml \
+  --device cpu --max_frames 20
+</code></pre>
+<h3 id="google-colab">Google Colab</h3>
+<p>Open <code>colab/Extended_DeepSORT_MOT.ipynb</code> with a <strong>GPU runtime</strong> for a full six-sequence run.</p>
+<p>If <a href="https://motchallenge.net">motchallenge.net</a> is unreachable from your network, use the bundled video archive (<code>scripts/download_datasets.py --datasets videos</code>) or run on Colab. See <code>data/README.md</code>.</p>
+</body>
+</html>

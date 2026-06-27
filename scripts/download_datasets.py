@@ -47,15 +47,15 @@ DATASETS = {
 }
 
 
-def download_colleague_videos(root: str):
-    """Download and extract official project videos from Google Drive."""
+def download_video_archive(root: str):
+    """Download and extract MOT evaluation videos from Google Drive."""
     archive = os.path.join(root, GDRIVE_COLLEAGUE_ARCHIVE)
     videos_dir = os.path.join(root, "videos")
     if os.path.isdir(videos_dir) and os.path.isdir(os.path.join(videos_dir, "MOT16-09", "img1")):
         print(f"Already set up: {videos_dir}")
         return
     if not os.path.isfile(archive):
-        print("Downloading colleague videos from Google Drive...")
+        print("Downloading evaluation videos from Google Drive...")
         try:
             import gdown
             gdown.download(
@@ -131,14 +131,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", default=".")
     p.add_argument("--datasets", nargs="+",
-                   default=["colleague", "MOT15", "MOT16", "MOT20", "2DMOT2015"])
+                   default=["videos", "MOT15", "MOT16", "MOT20", "2DMOT2015"])
     args = p.parse_args()
     root = os.path.abspath(args.root)
     os.makedirs(root, exist_ok=True)
 
     for name in args.datasets:
-        if name == "colleague":
-            download_colleague_videos(root)
+        if name in ("videos", "colleague"):
+            download_video_archive(root)
             continue
         if name not in DATASETS:
             print(f"Unknown dataset: {name}")

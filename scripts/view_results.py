@@ -34,7 +34,7 @@ def main():
                 print(f"  {name:20s} HOTA={h:.4f}  FPS={fps:.2f}")
 
     print("\n" + "-" * 60)
-    print("PARTIAL (per-file scan)")
+    print("PER-FILE METRICS")
     print("-" * 60)
     for variant in ("baseline", "extended"):
         vdir = os.path.join(ROOT, "results", variant)

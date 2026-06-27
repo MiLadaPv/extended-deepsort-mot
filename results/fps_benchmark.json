@@ -1,0 +1,24 @@
+{
+  "device": "cpu",
+  "max_frames": 25,
+  "realtime_config": {
+    "detector": "yolov8n",
+    "reid": "osnet_x1_0",
+    "mode": "detection",
+    "standalone_reid": {
+      "enabled": false
+    },
+    "min_confidence": 0.3,
+    "max_cosine_distance": 0.2,
+    "nn_budget": 100
+  },
+  "per_video_fps": {
+    "TUD-Campus": 2.6161360888061487,
+    "TUD-Stadtmitte": 2.0961049707986583,
+    "KITTI-17": 2.5174026788376023,
+    "PETS09-S2L1": 3.4657060210123967,
+    "MOT16-09": 1.1269759827753318,
+    "MOT16-11": 1.192854697299479
+  },
+  "avg_fps": 2.1691967399216026
+}

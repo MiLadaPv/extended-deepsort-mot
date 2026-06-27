@@ -1,96 +1,95 @@
 # Extended DeepSORT — MOT Challenge Tracking
 
-Расширение оригинального [DeepSORT](https://github.com/nwojke/deep_sort) современными детекторами, ReID-моделями, сегментацией и standalone body ReID для оценки на MOT Challenge.
+Extension of the original [DeepSORT](https://github.com/nwojke/deep_sort) with modern detectors, ReID models, instance segmentation, and standalone body ReID for MOT Challenge evaluation.
 
-## Возможности
+## Features
 
-| Компонент | Модели | Источник |
-|-----------|--------|----------|
+| Component | Models | Source |
+|-----------|--------|--------|
 | **Detection** | YOLOv8n/s, YOLOX-s/m, RT-DETR-R50 | Ultralytics, Megvii-BaseDetection, HuggingFace |
 | **ReID (tracker)** | OSNet, OSNet-IBN, ResNet50, CLIP-ViT-B/32 | torchreid, torchvision, OpenAI CLIP |
 | **Segmentation** | YOLOv8n/s-seg | Ultralytics |
 | **Standalone ReID** | kNN + centroid DB, majority vote, conflict resolution | custom |
 
-## Быстрый старт
+## Quick Start
 
 ```bash
 pip install -r requirements-extended.txt
 
-# Один sequence
+# Single sequence
 python run_extended.py \
-  --sequence_dir MOT16/train/MOT16-09 \
+  --sequence_dir videos/MOT16-09 \
   --output_file results/extended/MOT16-09.txt \
   --eval
 
-# Все 6 видео
+# All six sequences
 python evaluate_all.py --data_root . --variant extended
 python evaluate_all.py --data_root . --variant baseline
 
-# Оверлеи (original vs best)
+# Overlays (baseline vs extended)
 python scripts/generate_overlays.py \
-  --sequence_dir MOT16/train/MOT16-09 \
+  --sequence_dir videos/MOT16-09 \
   --variant both
 
-# Покомпонентная оценка (F1 детектора, ReID HOTA)
-python evaluate_components.py --sequence_dir MOT16/train/MOT16-09
+# Component evaluation (detector F1, ReID HOTA)
+python evaluate_components.py --sequence_dir videos/MOT16-09
 ```
 
-## Выбор моделей
+## Model Selection
 
 ```bash
 python run_extended.py \
-  --sequence_dir MOT16/train/MOT16-09 \
+  --sequence_dir videos/MOT16-09 \
   --detector yolov8s \
   --reid osnet_ibn_x1_0 \
   --mode detection
 ```
 
-Сегментация вместо детекции:
+Segmentation mode:
 
 ```bash
 python run_extended.py \
-  --sequence_dir MOT16/train/MOT16-11 \
+  --sequence_dir videos/MOT16-11 \
   --detector yolov8n_seg \
   --mode segmentation
 ```
 
-## Структура проекта
+## Project Layout
 
 ```
-deep_sort/              # Оригинальный трекер (без изменений)
-models/                 # Детекторы, ReID, сегментация
+deep_sort/              # Original tracker (unchanged)
+models/                 # Detectors, ReID, segmentation
 identity/               # Standalone body ReID
 pipeline/               # ExtendedDeepSORT end-to-end
 evaluation/             # HOTA, F1, clustering metrics
-configs/                # Параметры по видео
-scripts/                # Оверлеи, извлечение GT crops
-report/                 # Отчёт и таблицы экспериментов
+configs/                # Per-sequence parameters
+scripts/                # Overlays, GT crop extraction
+report/                 # Report and experiment logs
 colab/                  # Google Colab notebook
 ```
 
-## Тестовые видео
+## Evaluation Sequences
 
 - TUD-Campus, TUD-Stadtmitte (MOT20)
 - KITTI-17
 - PETS09-S2L1 (MOT15)
 - MOT16-09, MOT16-11 (MOT16)
 
-Скачайте датасеты с [MOT Challenge](https://motchallenge.net/) и разместите согласно `configs/sequences.yaml`.
+Download instructions: `data/README.md` and `configs/sequences.yaml`.
 
 ## Colab
 
-См. [`colab/Extended_DeepSORT_MOT.ipynb`](colab/Extended_DeepSORT_MOT.ipynb) — полный пайплайн с GPU.
+See [`colab/Extended_DeepSORT_MOT.ipynb`](colab/Extended_DeepSORT_MOT.ipynb) for the full GPU pipeline.
 
 ```bash
-# На Colab после скачивания данных:
 python scripts/run_all_experiments.py --data_root . --device cuda
 ```
 
-## Данные MOT
+## MOT Data
 
-См. [`data/README.md`](data/README.md) — скачивание и проверка 6 видео.
+See [`data/README.md`](data/README.md) for download and layout setup.
 
-## Быстрая проверка без датасета
+## Smoke Test (no MOT download)
 
 ```bash
 python scripts/create_synthetic_sequence.py
@@ -99,13 +98,28 @@ python scripts/run_all_experiments.py \
   --device cpu --max_frames 20
 ```
 
-## Отчёт
+## Report
 
-Детальный отчёт: [`report/REPORT.md`](report/REPORT.md)
+Full write-up: [`report/REPORT.md`](report/REPORT.md)
 
-## Оригинальный DeepSORT
+**PDF for submission** (keep Markdown as the editable source):
 
-Базовый запуск с предвычисленными детекциями:
+```bash
+pip install -r requirements-report.txt
+python scripts/export_report.py
+```
+
+Outputs: `report/REPORT.pdf` and `report/REPORT.html`. If PDF export fails, open the HTML in a browser and use **Print → Save as PDF**.
+
+For a LaTeX-style layout, install [Pandoc](https://pandoc.org/) and run:
+
+```bash
+pandoc report/REPORT.md -o report/REPORT.pdf --pdf-engine=xelatex -V geometry:margin=2.5cm
+```
+
+## Original DeepSORT
+
+Baseline with precomputed detections:
 
 ```bash
 python deep_sort_app.py \
@@ -113,6 +127,6 @@ python deep_sort_app.py \
   --detection_file=./resources/detections/MOT16_POI_test/MOT16-06.npy
 ```
 
-## Лицензия
+## License
 
-Оригинальный код DeepSORT — GPL-3.0. Расширения — см. LICENSE.
+Original DeepSORT code is GPL-3.0. Extensions follow the repository LICENSE.

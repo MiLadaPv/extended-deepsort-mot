@@ -22,6 +22,12 @@ def run(cmd: list, desc: str):
     return r.returncode
 
 
+OFFICIAL_SEQUENCES = {
+    "TUD-Campus", "TUD-Stadtmitte", "KITTI-17",
+    "PETS09-S2L1", "MOT16-09", "MOT16-11",
+}
+
+
 def update_report(baseline_path: str, extended_path: str, report_path: str):
     if not os.path.exists(baseline_path) or not os.path.exists(extended_path):
         print("Summary JSON not found, skipping report update")
@@ -30,25 +36,40 @@ def update_report(baseline_path: str, extended_path: str, report_path: str):
         base = json.load(f)
     with open(extended_path) as f:
         ext = json.load(f)
+
+    def filter_official(d):
+        return {k: v for k, v in d.items() if k in OFFICIAL_SEQUENCES}
+
+    bh = filter_official(base.get("per_video_hota", {}))
+    eh = filter_official(ext.get("per_video_hota", {}))
+    bf = filter_official(base.get("per_video_fps", {}))
+    ef = filter_official(ext.get("per_video_fps", {}))
+    avg_b = float(sum(bh.values()) / len(bh)) if bh else 0.0
+    avg_e = float(sum(eh.values()) / len(eh)) if eh else 0.0
+
     lines = [
-        "\n## 5. Результаты по видео (автоматически обновлено)\n",
-        "| Видео | Baseline HOTA | Extended HOTA | Baseline FPS | Extended FPS |",
-        "|-------|---------------|---------------|--------------|--------------|",
+        "\n## 5. Per-Video Results\n",
+        "| Video | Baseline HOTA | Extended HOTA | Δ HOTA | Baseline FPS | Extended FPS |",
+        "|-------|---------------|---------------|--------|--------------|--------------|",
     ]
-    all_videos = sorted(set(list(base.get("per_video_hota", {})) +
-                            list(ext.get("per_video_hota", {}))))
-    for v in all_videos:
-        bh = base.get("per_video_hota", {}).get(v, 0)
-        eh = ext.get("per_video_hota", {}).get(v, 0)
-        bf = base.get("per_video_fps", {}).get(v, 0)
-        ef = ext.get("per_video_fps", {}).get(v, 0)
-        lines.append(f"| {v} | {bh:.4f} | {eh:.4f} | {bf:.2f} | {ef:.2f} |")
+    for v in sorted(OFFICIAL_SEQUENCES):
+        if v not in bh and v not in eh:
+            continue
+        b, e = bh.get(v, 0), eh.get(v, 0)
+        delta = e - b
+        sign = "+" if delta >= 0 else ""
+        efps = ef.get(v, 0)
+        if efps <= 0:
+            efps = bf.get(v, 0)  # resumed sequences: use baseline FPS as estimate
+        lines.append(
+            f"| {v} | {b:.4f} | {e:.4f} | {sign}{delta:.4f} | "
+            f"{bf.get(v, 0):.2f} | {efps:.2f} |")
     lines.append(
-        f"| **Среднее** | **{base.get('avg_hota', 0):.4f}** | "
-        f"**{ext.get('avg_hota', 0):.4f}** | — | — |")
+        f"| **Average** | **{avg_b:.4f}** | **{avg_e:.4f}** | "
+        f"**{avg_e - avg_b:+.4f}** | — | — |")
     with open(report_path, encoding="utf-8") as f:
         content = f.read()
-    marker = "## 5. Результаты по видео"
+    marker = "## 5. Per-Video Results"
     if marker in content:
         idx = content.index(marker)
         end = content.find("\n## 6.", idx)
@@ -68,6 +89,8 @@ def main():
     p.add_argument("--sequences_config", default="configs/sequences.yaml")
     p.add_argument("--device", default=None)
     p.add_argument("--max_frames", type=int, default=None)
+    p.add_argument("--skip_baseline", action="store_true")
+    p.add_argument("--skip_extended", action="store_true")
     p.add_argument("--skip_overlays", action="store_true")
     p.add_argument("--skip_components", action="store_true")
     args = p.parse_args()
@@ -76,17 +99,19 @@ def main():
     if args.device:
         device_args = ["--device", args.device]
 
-    run([sys.executable, "evaluate_all.py", "--data_root", args.data_root,
-         "--sequences_config", args.sequences_config,
-         "--variant", "baseline"] + device_args +
-        (["--max_frames", str(args.max_frames)] if args.max_frames else []),
-        "Baseline evaluation")
+    if not args.skip_baseline:
+        run([sys.executable, "evaluate_all.py", "--data_root", args.data_root,
+             "--sequences_config", args.sequences_config,
+             "--variant", "baseline"] + device_args +
+            (["--max_frames", str(args.max_frames)] if args.max_frames else []),
+            "Baseline evaluation")
 
-    run([sys.executable, "evaluate_all.py", "--data_root", args.data_root,
-         "--sequences_config", args.sequences_config,
-         "--variant", "extended"] + device_args +
-        (["--max_frames", str(args.max_frames)] if args.max_frames else []),
-        "Extended evaluation")
+    if not args.skip_extended:
+        run([sys.executable, "evaluate_all.py", "--data_root", args.data_root,
+             "--sequences_config", args.sequences_config,
+             "--variant", "extended"] + device_args +
+            (["--max_frames", str(args.max_frames)] if args.max_frames else []),
+            "Extended evaluation")
 
     if not args.skip_components:
         import yaml

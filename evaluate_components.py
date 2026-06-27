@@ -29,6 +29,8 @@ def parse_args():
   p.add_argument("--device", default="cuda")
   p.add_argument("--max_frames", type=int, default=100)
   p.add_argument("--crops_dir", default=None, help="GT crops for standalone ReID")
+  p.add_argument("--max_crops", type=int, default=400,
+                 help="Max GT crops for clustering eval")
   return p.parse_args()
 
 
@@ -57,10 +59,14 @@ def main():
       results["reid_tracker"][reid_name] = {"error": str(e)}
 
   if args.crops_dir and os.path.isdir(args.crops_dir):
-    for reid_name in list_reid_models():
+    cluster_models = ["osnet_x1_0", "osnet_ibn_x1_0", "resnet50_reid"]
+    for reid_name in cluster_models:
+      if reid_name not in list_reid_models():
+        continue
       try:
         reid = create_reid(reid_name, device=args.device)
-        m = evaluate_standalone_reid_clustering(args.crops_dir, reid)
+        m = evaluate_standalone_reid_clustering(
+            args.crops_dir, reid, max_crops=args.max_crops)
         results["reid_clustering"][reid_name] = m
         print(f"Clustering {reid_name}: FM={m.get('fowlkes_mallows', 0):.4f}")
       except Exception as e:

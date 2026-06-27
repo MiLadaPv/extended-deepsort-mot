@@ -90,12 +90,22 @@ ENV/
 
 # Extended project artifacts
 results/
+!results/summary_baseline.json
+!results/summary_extended.json
+!results/fps_benchmark.json
+!results/components/
+!results/baseline/
+!results/extended/
 overlays/
 data/crops/
+videos/
 *.pt
+*.log
+dlcv-final-project-videos.tar.gz
 TrackEval/
 MOT15/
 MOT16/
 MOT20/
+2DMOT2015/
 *.zip
 

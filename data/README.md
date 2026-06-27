@@ -11,7 +11,7 @@
 | MOT16-09 | `MOT16/train/MOT16-09` |
 | MOT16-11 | `MOT16/train/MOT16-11` |
 
-## Рекомендуемый способ: Google Drive (коллеги)
+## Recommended: evaluation video archive (Google Drive)
 
 ```bash
 pip install gdown
@@ -19,32 +19,32 @@ gdown "https://drive.google.com/uc?id=1ujjjDlQZ6eEfdfWqJx-L_pgbJkSqRkU8" -O dlcv
 tar -xzf dlcv-final-project-videos.tar.gz
 ```
 
-Или одной командой:
+Or in one step:
 
 ```bash
-python scripts/download_datasets.py --root . --datasets colleague
+python scripts/download_datasets.py --root . --datasets videos
 ```
 
-Все 6 видео окажутся в `videos/` с официальной разметкой `gt/gt.txt`.
+All six sequences are extracted to `videos/` with official `gt/gt.txt` labels.
 
-## Альтернатива: зеркала Baidu (без motchallenge.net)
+## Alternative: Baidu mirrors (no motchallenge.net)
 
-Зеркала PaddleDetection / Baidu CDN — работают из РФ:
+PaddleDetection / Baidu CDN mirrors:
 
 ```bash
 python scripts/download_datasets.py --root . --datasets MOT15 MOT16 MOT20
 ```
 
-| Архив | Зеркало | Размер |
-|-------|---------|--------|
+| Archive | Mirror | Size |
+|---------|--------|------|
 | MOT15 | `bj.bcebos.com` | ~1.3 GB |
 | MOT16 | `bj.bcebos.com` | ~1.9 GB |
 | MOT20 | `dataset.bj.bcebos.com` | ~5 GB |
-| 2DMOT2015 (KITTI-17) | входит в **MOT15** (Paddle) + GT из TrackEval | — |
+| 2DMOT2015 (KITTI-17) | included in **MOT15** (Paddle) + GT from TrackEval | — |
 
-**KITTI-17** уже настроен: картинки из `MOT15/train/KITTI-17`, разметка из TrackEval.
+KITTI-17 images come from `MOT15/train/KITTI-17`; ground truth from TrackEval.
 
-## Полная настройка (один раз)
+## Full setup (mirrors + TrackEval GT)
 
 ```bash
 python scripts/download_datasets.py --root . --datasets MOT15 MOT16
@@ -54,13 +54,13 @@ python scripts/setup_datasets.py
 python scripts/run_all_experiments.py --data_root . --device cpu
 ```
 
-## Official (motchallenge.net — может не открываться)
+## Official source (motchallenge.net)
 
 ```bash
 python scripts/download_datasets.py --root .
 ```
 
-Requires access to https://motchallenge.net (may need VPN from some regions).
+Requires access to https://motchallenge.net (may need VPN in some regions).
 
 ## Manual download
 
@@ -69,7 +69,7 @@ Requires access to https://motchallenge.net (may need VPN from some regions).
 3. [MOT20.zip](https://motchallenge.net/data/MOT20.zip) (~5 GB)
 4. [2DMOT2015.zip](https://motchallenge.net/data/2DMOT2015.zip) (KITTI sequences)
 
-Extract all archives into the repository root (`d:\DL`).
+Extract all archives into the repository root.
 
 ## Verify
 
@@ -84,9 +84,9 @@ with open('configs/sequences.yaml') as f:
 "
 ```
 
-## Colab (recommended if local download fails)
+## Colab
 
-Open `colab/Extended_DeepSORT_MOT.ipynb` with **GPU runtime** — datasets download from Colab servers.
+Open `colab/Extended_DeepSORT_MOT.ipynb` with **GPU runtime** if local download is slow or blocked.
 
 ## Smoke test without MOT data
 
