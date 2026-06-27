@@ -11,7 +11,24 @@
 | MOT16-09 | `MOT16/train/MOT16-09` |
 | MOT16-11 | `MOT16/train/MOT16-11` |
 
-## Automatic download
+## Automatic download (без motchallenge.net)
+
+Зеркала PaddleDetection / Baidu CDN — работают из РФ:
+
+```bash
+python scripts/download_datasets.py --root . --datasets MOT15 MOT16 MOT20
+```
+
+| Архив | Зеркало | Размер |
+|-------|---------|--------|
+| MOT15 | `bj.bcebos.com` | ~1.3 GB |
+| MOT16 | `bj.bcebos.com` | ~1.9 GB |
+| MOT20 | `dataset.bj.bcebos.com` | ~5 GB |
+| 2DMOT2015 (KITTI-17) | только motchallenge.net | — |
+
+**KITTI-17:** скачайте `2DMOT2015.zip` в Colab или попросите у одногруппника.
+
+## Official (motchallenge.net — может не открываться)
 
 ```bash
 python scripts/download_datasets.py --root .

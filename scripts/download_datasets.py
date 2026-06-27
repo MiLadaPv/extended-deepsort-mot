@@ -15,25 +15,30 @@ except ImportError:
 
 DATASETS = {
     "MOT15": {
-        "url": "https://motchallenge.net/data/MOT15.zip",
+        "url": "https://bj.bcebos.com/v1/paddledet/data/mot/MOT15.zip",
+        "fallback_url": "https://motchallenge.net/data/MOT15.zip",
         "sequences": ["PETS09-S2L1"],
         "extract_subdir": "MOT15",
     },
     "MOT16": {
-        "url": "https://motchallenge.net/data/MOT16.zip",
+        "url": "https://bj.bcebos.com/v1/paddledet/data/mot/MOT16.zip",
+        "fallback_url": "https://motchallenge.net/data/MOT16.zip",
         "sequences": ["MOT16-09", "MOT16-11"],
         "extract_subdir": "MOT16",
     },
     "MOT20": {
-        "url": "https://motchallenge.net/data/MOT20.zip",
+        "url": "https://dataset.bj.bcebos.com/mot/MOT20.zip",
+        "fallback_url": "https://motchallenge.net/data/MOT20.zip",
         "sequences": ["TUD-Campus", "TUD-Stadtmitte"],
         "extract_subdir": "MOT20",
     },
     "2DMOT2015": {
         "url": "https://motchallenge.net/data/2DMOT2015.zip",
+        "fallback_url": None,
         "sequences": ["KITTI-17"],
         "extract_subdir": "2DMOT2015",
         "kitty_link": True,
+        "note": "Only on motchallenge.net — use Colab or manual download",
     },
 }
 
@@ -106,7 +111,16 @@ def main():
             continue
         info = DATASETS[name]
         zip_path = os.path.join(root, f"{name}.zip")
-        download(info["url"], zip_path)
+        try:
+            download(info["url"], zip_path)
+        except Exception as e:
+            fb = info.get("fallback_url")
+            if fb:
+                print(f"Primary mirror failed ({e}), trying fallback...")
+                download(fb, zip_path)
+            else:
+                print(f"SKIP {name}: {info.get('note', e)}")
+                continue
         extract(zip_path, root)
         if info.get("kitty_link"):
             link_kitti17(root)
