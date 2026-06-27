@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 import yaml
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from run_extended import build_pipeline, load_config, merge_params
@@ -74,13 +74,21 @@ def parse_args():
   p.add_argument("--config", default="configs/video_params.yaml")
   p.add_argument("--variant", choices=["original", "extended", "both"],
                  default="both")
-  p.add_argument("--device", default="cuda")
+  p.add_argument("--device", default=None)
   p.add_argument("--max_frames", type=int, default=300)
   return p.parse_args()
 
 
+def resolve_device(requested):
+  if requested:
+    return requested
+  import torch
+  return "cuda" if torch.cuda.is_available() else "cpu"
+
+
 def main():
   args = parse_args()
+  args.device = resolve_device(args.device)
   cfg = load_config(args.config)
   seq_name = os.path.basename(args.sequence_dir.rstrip("/\\"))
   params_ext = merge_params(cfg["default"], seq_name, cfg)

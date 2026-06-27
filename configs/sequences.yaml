@@ -7,8 +7,8 @@ sequences:
     path: MOT20/train/TUD-Stadtmitte
     benchmark: MOT20
   - name: KITTI-17
-    path: data/KITTI-17
-    benchmark: KITTI
+    path: 2DMOT2015/train/KITTI-17
+    benchmark: 2DMOT2015
   - name: PETS09-S2L1
     path: MOT15/train/PETS09-S2L1
     benchmark: MOT15
@@ -23,3 +23,4 @@ download:
   mot15: https://motchallenge.net/data/MOT15.zip
   mot16: https://motchallenge.net/data/MOT16.zip
   mot20: https://motchallenge.net/data/MOT20.zip
+  kitti_mot: https://motchallenge.net/data/2DMOT2015.zip

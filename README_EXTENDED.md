@@ -81,6 +81,24 @@ colab/                  # Google Colab notebook
 
 См. [`colab/Extended_DeepSORT_MOT.ipynb`](colab/Extended_DeepSORT_MOT.ipynb) — полный пайплайн с GPU.
 
+```bash
+# На Colab после скачивания данных:
+python scripts/run_all_experiments.py --data_root . --device cuda
+```
+
+## Данные MOT
+
+См. [`data/README.md`](data/README.md) — скачивание и проверка 6 видео.
+
+## Быстрая проверка без датасета
+
+```bash
+python scripts/create_synthetic_sequence.py
+python scripts/run_all_experiments.py \
+  --sequences_config configs/sequences_synthetic.yaml \
+  --device cpu --max_frames 20
+```
+
 ## Отчёт
 
 Детальный отчёт: [`report/REPORT.md`](report/REPORT.md)

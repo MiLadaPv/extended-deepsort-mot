@@ -160,10 +160,18 @@ def run_sequence(
         min(seq["min_frame_idx"] + max_frames - 1, seq["max_frame_idx"]) + 1)
 
   pipeline.reset()
+  gt_detector = None
+  if hasattr(pipeline.detector, "set_frame"):
+    gt_detector = pipeline.detector
+    if seq.get("groundtruth") is not None and hasattr(gt_detector, "set_groundtruth"):
+      gt_detector.set_groundtruth(seq["groundtruth"])
+
   for frame_idx in frame_range:
     image = cv2.imread(seq["image_filenames"][frame_idx])
     if image is None:
       continue
+    if gt_detector is not None:
+      gt_detector.set_frame(frame_idx)
     tracks, _, elapsed = pipeline.process_frame(image)
     times.append(elapsed)
     for track_id, bbox, _ in tracks:

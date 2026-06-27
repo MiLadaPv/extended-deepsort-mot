@@ -23,15 +23,24 @@ def parse_args():
   p.add_argument("--data_root", default=".", help="Root with MOT folders")
   p.add_argument("--config", default="configs/video_params.yaml")
   p.add_argument("--sequences_config", default="configs/sequences.yaml")
-  p.add_argument("--output_dir", default="results/extended")
+  p.add_argument("--output_dir", default="results")
   p.add_argument("--variant", choices=["extended", "baseline"], default="extended")
-  p.add_argument("--device", default="cuda")
+  p.add_argument("--device", default=None)
   p.add_argument("--max_frames", type=int, default=None)
   return p.parse_args()
 
 
+def resolve_device(requested: str | None) -> str:
+  if requested:
+    return requested
+  import torch
+  return "cuda" if torch.cuda.is_available() else "cpu"
+
+
 def main():
   args = parse_args()
+  args.device = resolve_device(args.device)
+  print(f"Using device: {args.device}")
   with open(args.sequences_config) as f:
     seq_cfg = yaml.safe_load(f)
   params_cfg = load_config(args.config)
@@ -48,6 +57,9 @@ def main():
     if args.variant == "baseline":
       params.update(params_cfg.get("baseline_original", {}))
       params["standalone_reid"] = {"enabled": False}
+      params["detector"] = "yolov8n"
+      params["reid"] = "osnet_x1_0"
+      params["mode"] = "detection"
 
     pipeline = build_pipeline(
         params, device=args.device,

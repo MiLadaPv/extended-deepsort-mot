@@ -63,7 +63,7 @@ def create_segmenter(name: str, **kwargs: Any):
     return _SEGMENTER_REGISTRY[name](model_name=name, **kwargs)
 
 
-# Import backends to populate registries.
+from models.detectors import gt_detector  # noqa: E402, F401
 from models.detectors import yolov8_detector  # noqa: E402, F401
 from models.detectors import yolox_detector  # noqa: E402, F401
 from models.detectors import rtdetr_detector  # noqa: E402, F401

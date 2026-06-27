@@ -1,0 +1,5 @@
+# Synthetic sequence for local pipeline validation (no MOT download needed)
+sequences:
+  - name: MOT16-09-mini
+    path: data/synthetic/MOT16-09-mini
+    benchmark: synthetic

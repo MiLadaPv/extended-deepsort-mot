@@ -75,7 +75,7 @@ def parse_args():
   p.add_argument("--detector", default=None)
   p.add_argument("--reid", default=None)
   p.add_argument("--mode", choices=["detection", "segmentation"], default=None)
-  p.add_argument("--device", default="cuda")
+  p.add_argument("--device", default=None)
   p.add_argument("--no-standalone-reid", action="store_true")
   p.add_argument("--max_frames", type=int, default=None)
   p.add_argument("--eval", action="store_true", help="Compute HOTA after run")
@@ -84,6 +84,8 @@ def parse_args():
 
 def main():
   args = parse_args()
+  import torch
+  device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
   cfg = load_config(args.config)
   seq_name = os.path.basename(args.sequence_dir.rstrip("/\\"))
   params = merge_params(cfg["default"], seq_name, cfg)
@@ -95,7 +97,7 @@ def main():
     params["mode"] = args.mode
 
   pipeline = build_pipeline(
-      params, device=args.device,
+      params, device=device,
       enable_standalone=not args.no_standalone_reid)
   stats = run_sequence(
       args.sequence_dir, pipeline, args.output_file,

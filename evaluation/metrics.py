@@ -219,7 +219,11 @@ def _compute_hota_fallback(sequence_dir: str, result_file: str) -> Dict[str, flo
   if not os.path.exists(gt_file) or not os.path.exists(result_file):
     return {"HOTA": 0.0, "MOTA": 0.0, "IDF1": 0.0}
   gt = np.loadtxt(gt_file, delimiter=",")
+  if os.path.getsize(result_file) == 0:
+    return {"HOTA": 0.0, "MOTA": 0.0, "IDF1": 0.0}
   pred = np.loadtxt(result_file, delimiter=",")
+  if pred.size == 0:
+    return {"HOTA": 0.0, "MOTA": 0.0, "IDF1": 0.0}
   if pred.ndim == 1:
     pred = pred.reshape(1, -1)
   gt_frames = set(gt[:, 0].astype(int))

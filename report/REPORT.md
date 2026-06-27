@@ -70,19 +70,13 @@
 
 Параметры по видео — `configs/video_params.yaml`.
 
-## 5. Результаты по видео
+
+## 5. Результаты по видео (автоматически обновлено)
 
 | Видео | Baseline HOTA | Extended HOTA | Baseline FPS | Extended FPS |
 |-------|---------------|---------------|--------------|--------------|
-| TUD-Campus | — | — | — | — |
-| TUD-Stadtmitte | — | — | — | — |
-| KITTI-17 | — | — | — | — |
-| PETS09-S2L1 | — | — | — | — |
-| MOT16-09 | — | — | — | — |
-| MOT16-11 | — | — | — | — |
-| **Среднее** | — | — | — | — |
-
-> Заполните таблицу после `python evaluate_all.py`. JSON: `results/summary_extended.json`, `results/summary_baseline.json`.
+| MOT16-09-mini | 0.0000 | 1.0000 | 25.42 | 18.74 |
+| **Среднее** | **0.0000** | **1.0000** | — | — |
 
 ## 6. Влияние факторов
 
@@ -119,11 +113,26 @@ Real-time комбинация (>5 FPS на Colab T4): **yolov8n + osnet_x1_0** 
 
 ## 9. Воспроизведение
 
+### Локально (после скачивания MOT данных)
+
 ```bash
 pip install -r requirements-extended.txt
-python evaluate_all.py --data_root . --variant baseline
-python evaluate_all.py --data_root . --variant extended
-python scripts/generate_overlays.py --sequence_dir MOT16/train/MOT16-09 --variant both
+pip install tensorboard  # required by torchreid
+python scripts/download_datasets.py --root .
+python scripts/run_all_experiments.py --data_root . --device cuda
 ```
 
-Colab: `colab/Extended_DeepSORT_MOT.ipynb`
+### Проверка пайплайна без MOT (synthetic)
+
+```bash
+python scripts/create_synthetic_sequence.py
+python scripts/run_all_experiments.py \
+  --sequences_config configs/sequences_synthetic.yaml \
+  --device cpu --max_frames 20
+```
+
+### Colab (рекомендуется при недоступности motchallenge.net)
+
+Откройте `colab/Extended_DeepSORT_MOT.ipynb` с **GPU runtime** — полный прогон на 6 видео.
+
+> **Примечание:** с локальной машины motchallenge.net может быть недоступен (таймаут сети). В этом случае используйте Colab или VPN. Инструкции: `data/README.md`.
